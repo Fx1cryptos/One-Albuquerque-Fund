@@ -1,6 +1,20 @@
 # One Albuquerque Digital Hub
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cbe89e1cce90595cb4ca44a7e95d87af919ccc8e9764d5cc7d5b12a7031773a4 -->
+
 A full-stack web platform and installable Progressive Web App (PWA) for the One Albuquerque Fund. The intended platform brings public information, grantmaking, fundraising, events, donor and partner relationships, volunteers, communications, reporting, and governed AI assistance into one secure system.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:16a66f7d4e32944a8306a5237c18e902f3f3227a8d946b0712dde65d742fa72f -->
+
+**Current implementation:** See the [expansion report](docs/operations/expansion.md) for security, fundraising, configuration and production gates, and the [legacy content inventory](docs/operations/content-inventory.md) before migrating any public material. The [original engineering handoff](docs/architecture/handoff.md) records the first stage. Run `npm ci` and `npm run dev` locally. The platform vision below describes the full target scope.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 > **Project status:** Initial repository / foundation stage. This README documents the intended product and proposed architecture. It does not claim that the listed modules, integrations, payment processing, or production controls have already been implemented.
 

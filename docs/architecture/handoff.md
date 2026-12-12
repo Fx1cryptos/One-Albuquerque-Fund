@@ -1,0 +1,50 @@
+<!-- coderabbit-ai-generated:v1 -->
+
+# One Albuquerque Digital Hub: engineering handoff
+
+## Baseline and decisions
+
+The only upstream branch discovered was main at 810c5dfa9c8bd4634cb2587d2c4cb4b570827552. Its complete tracked tree was README.md, LICENSE and .gitignore. There were no packages, routes, data migrations, integrations, credentials, deployment scripts or tests. The supplied photos and the existing Fund website established the identity. The first supplied image is the wordmark and install icon; the second is the home photograph. Public copy is based on the supplied mission. No published counts, award decisions, dates or partner endorsements were inferred.
+
+The implementation is a Next.js App Router modular monolith. TypeScript, React, Tailwind and semantic HTML share a common shell. Parameterized PostgreSQL queries avoid a second ORM or a separate API tier. Hosted installations require PostgreSQL. Local development uses a single-process PGlite database; never run multiple processes against the same data directory. The application only initializes tables automatically for the embedded database. The SQL in db/001-foundation.sql is for review before any hosted provisioning. No production migration has been applied.
+
+## Run and verify
+
+Use Node 24 and npm. For Termux install git and nodejs-lts using pkg and verify the architecture's support for Next.js native dependencies; Android native builds have not been tested. Use npm ci, copy .env.example to an ignored .env.local and run npm run dev. The public homepage needs no provider keys. For a production-mode local check: env -u NODE_ENV npm run build, followed by NODE_ENV=production LOCAL_PREVIEW=1 npm start. Never enable LOCAL_PREVIEW on an internet-hosted environment. Run npm run lint, npm run typecheck, npm test and, after a successful build, node scripts/smoke.mjs. Smoke tests use temporary local data and a disposable staff identity.
+
+Set STAFF_EMAIL to an authorized individual. STAFF_PASSWORD_HASH takes a random hex salt, a colon and a 64-byte scrypt hex digest. Provision this through a trusted local credential tool or secret manager. Never put a password on a command line. Staff sessions use random opaque tokens, a four-hour expiry and a server-side token digest. This initial operator role is broad; multi-user RBAC, separation of finance approvals, MFA, credential rotation and incident recovery remain release gates. Public member sign-in uses a separate Google OAuth client, verified email, a distinct cookie and owner-scoped applications.
+
+## Capability and verification boundaries
+
+| Area | Implemented | Remaining work / external dependency |
+|---|---|---|
+| Public site | Responsive branded pages, program directory, inquiry references, contact routing, social directory, canonical .com links, manifest/icons, public offline notice, sitemap and robots | Staff review of public/legal copy, navigation and program CMS, editable themes and Core Web Vitals measurements |
+| CRM | Staff search, resolution, CSV column mapping, bounded preview/confirmation, duplicate preservation, import history, unknown default consent | Excel, durable batch jobs, safe merges, export, segmentation, suppression synchronization |
+| CMS and social | News revisions, approve, schedule by timestamp, publish, archive, public news pages, dated social drafts | Media library, social account authorization, campaign approval, social publishing and engagement reporting |
+| Finance | Numbered USD invoice drafts, multiple line items, branded print/PDF through the browser, approval lock, partial/full manual allocations, unique payment references and atomic audit records | Five distinct layouts, customer access, quotes, recurring billing, discount/tax rules, credit notes, refunds, immutable ledger and reconciliation. No payment provider or donation receipt issuance |
+| Programs and portals | Google member login adapter, opportunity publication, save/submit applications, staff review, information request, decisions and owner-scoped status | Live OAuth consent, donor giving history, grant rubrics, documents/disbursements, volunteer scheduling/hours, guardians, event tickets/check-in, sponsor agreements |
+| Gmail | Read-only OAuth, mailbox identity check, encrypted refresh token, staff-only inbox, search, Gmail page tokens, conversation plain text, audit and local disconnect | Live Workspace consent and test, incremental history sync, attachments, assignment, labels, compose/send approval and retry queues. Local disconnect removes the stored token; revoke the app at Google to terminate the upstream grant |
+| Mailchimp | Official server-side audience list call and access test | Requires authorized API key and data center. Member sync, unsubscribe webhooks, campaign drafts/scheduling, deliverability and campaign reporting are outstanding |
+| Transactional email | No send path enabled | Select and verify a provider; test authentication messages, receipts, invoice and event delivery separately from Gmail and Mailchimp |
+| Knowledge and agents | Draft/approved/retired sources, provider selection, supervised source-scoped agents, pause/enable, run results and audit, email summary/reply draft through explicitly enabled private Ollama only | Real model evaluation; richer agents, access tiers, document storage, full-text/vector retrieval, cost reporting, retries and quality regression suite |
+| Infrastructure | PG schema, local data isolation, server actions, strict TS, canonical redirect, private robots controls | Hosted database and backup restoration, least privilege service roles, storage ACLs, observability, deployment and security review |
+
+Neither a successful local build nor a synthetic provider response verifies a live connection. Real Gmail, member Google sign-in, Mailchimp, Gemini, Ollama and private email inference require separate acceptance tests. There is no configured payment gateway, private object store, marketing campaign sender, bulk delivery or DNS automation.
+
+## Integration setup
+
+1. **Domain and hosting.** In an approved staging environment, configure the canonical apex and www alias with the host, verify domain ownership and TLS, then test the www permanent redirect. Public, account and admin routes share one origin; separate subdomains are optional future work. Use separate databases and secrets for each environment. Do not point production DNS at this workspace.
+2. **Workspace.** Enable Gmail API in the organization's Google Cloud project, register a web OAuth client, configure the consent screen and allow the exact HTTPS callback /admin/oauth/callback. Set GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI and a random 32-byte TOKEN_ENCRYPTION_KEY encoded as 64 hex characters. Keep the encryption key outside the database. Obtain administrator and mailbox-owner approval for gmail.readonly. Authorize stevefitzer@onealbuquerquefund.com in the staff operations center. Test revoked consent, mailbox mismatch, multiple pages and empty threads using a dedicated authorized test tenant. Register community OAuth separately at /account/callback, with openid, email and profile scopes using MEMBER_GOOGLE_* variables.
+3. **Mailchimp.** Use separate server-side MAILCHIMP_API_KEY and MAILCHIMP_DC values for an authorized test account. Test audience access in Operations. A successful list call does not confirm sender authentication, marketing consent or permission to send campaigns. No contact is subscribed by importing an inquiry or a CSV.
+4. **Business email.** Verify the directory mailbox separately. Have the domain administrator check existing SPF, enable Google DKIM signing, verify Mailchimp and transactional sending domains using each provider's issued records, and monitor DMARC reports before increasing enforcement. Do not add competing SPF records. Verify the reply-to mailbox with each provider; avoid treating DNS ownership as mailbox authorization.
+5. **AI.** Set GEMINI_API_KEY and GEMINI_MODEL server-side, or set OLLAMA_URL and OLLAMA_MODEL to an approved private host. No GPU is assumed on the web host. Ensure egress, TLS and provider retention policies are suitable. Use only public approved source material for ordinary drafts. ALLOW_PRIVATE_OLLAMA=1 is a separate deployment-level permission for supervised email processing; enable only after privacy approval and verification that the endpoint is private. No fallback sends mail to Gemini. Run a known-source generation and a denial test before enabling any agent.
+6. **Analytics and search.** G-KTFKNGZCRJ is reserved in configuration. Analytics collection is inactive pending consent-aware implementation. Verify the .com domain property in Search Console through an approved DNS change, submit /sitemap.xml, inspect a sample canonical URL and monitor exclusions. Review privacy consent and redact identifying information before enabling GA4 or Tag Manager. Neither domain verification nor indexing is confirmed.
+7. **Social links.** Both supplied Facebook share links are intentionally separate and unverified. The other supplied URLs are stored centrally in lib/org.ts. Planned posts do not publish. Obtain verified account identities, official API permissions and human approval first.
+
+## Next reviewable phases
+
+1. Finish identity, staff role separation, audit integrity, private document storage, retention and backup restore testing.
+2. Complete grant/volunteer/event/sponsor workflows, staff-managed program claims, communication preferences and applicant documents.
+3. Complete the invoice lifecycle, payment-provider sandbox selection and webhook reconciliation, then donation acknowledgments subject to organizational approval.
+4. Complete communications synchronization, consent, campaign and social approvals, durable jobs and delivery monitoring. Add guarded AI tool permissions, source citations, evaluations and provider routing policies.
+5. Perform independent security, accessibility, performance and operational acceptance reviews on staging. External authorization and separate release approval are prerequisites to production.
