@@ -25,6 +25,7 @@ async function connect(): Promise<Store> {
       "002-operations.sql",
       "003-governance.sql",
       "004-campaigns.sql",
+      "005-intelligence.sql",
       "009-access.sql",
     ]) {
       if (

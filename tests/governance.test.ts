@@ -18,7 +18,9 @@ test("both owner bindings require verified email and matching immutable subject"
 test("browser roles see no Hub rows; two distinct owners required for changes", async () => {
   const db = new PGlite();
   try {
-    await db.exec("create role hub_runtime;create role visitor;");
+    await db.exec(
+      "create role hub_runtime;create role visitor;create role anon;create role authenticated;",
+    );
     for (const file of (await readdir("db"))
       .filter((x) => x.endsWith(".sql"))
       .sort())
@@ -28,6 +30,14 @@ test("browser roles see no Hub rows; two distinct owners required for changes", 
     );
     const tables = await db.query<{ tablename: string }>(
       "select tablename from pg_tables where schemaname='public'",
+    );
+    assert.equal(
+      (
+        await db.query<{ n: number }>(
+          "select count(*)::int n from pg_tables where schemaname='public' and not rowsecurity",
+        )
+      ).rows[0].n,
+      0,
     );
     for (const { tablename } of tables.rows)
       assert.deepEqual(

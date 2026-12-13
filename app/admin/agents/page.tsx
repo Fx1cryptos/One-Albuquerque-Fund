@@ -1,23 +1,44 @@
+import { capabilities } from "../../../lib/cloud";
+import { evaluate } from "./actions";
 import { staff } from "../../../lib/auth";
 import { query } from "../../../lib/db";
 import Link from "next/link";
 import { createAgent, toggle } from "./actions";
 import { Run } from "./run";
-export default async function Agents() {
-  await staff("communications");
+export default async function Agents({
+  searchParams,
+}: {
+  searchParams: Promise<{ search?: string }>;
+}) {
+  const actor = await staff("communications"),
+    search = ((await searchParams).search || "").trim().slice(0, 100);
   const agents = await query("select * from agents order by id desc limit 100"),
     sources = (
       await query(
-        "select id,title from sources where status='Approved' order by id desc limit 100",
+        "select id,title from sources where status='Approved' and ($1='' or to_tsvector('english',title||' '||body) @@ plainto_tsquery('english',$1)) order by id desc limit 100",
+        [search],
       )
     ).map((s) => ({ id: s.id, title: s.title })),
     runs = await query(
-      "select r.id,r.status,a.name,s.title from agent_runs r join agents a on a.id=r.agent join sources s on s.id=r.source order by r.id desc limit 50",
+      "select r.*,a.name,s.title,s.status source_status from agent_runs r join agents a on a.id=r.agent join sources s on s.id=r.source where r.actor=$1 order by r.id desc limit 50",
+      [actor],
     );
   return (
     <section className="wrap inner">
       <Link href="/admin/operations">← Knowledge center</Link>
-      <h1>Agent center.</h1>
+      <h1>One ABQ AI Intelligence Centre.</h1>
+      <p>
+        One ABQ Agent · public knowledge only. Never enter donor, case,
+        financial or confidential information.
+      </p>
+      <form className="form">
+        <label>
+          Search approved evidence
+          <input name="search" defaultValue={search} />
+        </label>
+        <button>Find sources</button>
+        <p>{sources.length} approved matches</p>
+      </form>
       <p>
         Agents can read one approved public source and draft a response. Every
         execution is initiated by staff; no publishing, payment, email or
@@ -37,10 +58,19 @@ export default async function Agents() {
           </select>
         </label>
         <label>
+          Specialty
+          <select name="capability">
+            {capabilities.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </select>
+        </label>
+        <label>
           Model service
           <select name="provider">
-            <option value="ollama">Self-hosted Ollama</option>
             <option value="gemini">Gemini</option>
+            <option value="cloud">One ABQ Agent · Cloud Run adapter</option>
+            <option value="ollama">Self-hosted Ollama</option>
           </select>
         </label>
         <button>Create paused agent</button>
@@ -49,7 +79,8 @@ export default async function Agents() {
         <article className="panel" key={a.id}>
           <h3>{a.name}</h3>
           <p>
-            {a.task} · {a.provider} · {a.enabled ? "Enabled" : "Paused"}
+            {a.capability} · {a.task} · {a.provider} ·{" "}
+            {a.enabled ? "Enabled" : "Paused"}
           </p>
           <form action={toggle}>
             <input type="hidden" name="id" value={a.id} />
@@ -60,11 +91,33 @@ export default async function Agents() {
           {a.enabled && <Run id={a.id} sources={sources} />}
         </article>
       ))}
-      <h2>Recent runs</h2>
+      <h2>Your conversations and evaluations</h2>
       {runs.map((r) => (
-        <p key={r.id}>
-          {r.name} · {r.title} · {r.status}
-        </p>
+        <article className="panel" key={r.id}>
+          <h3>
+            {r.name} · {r.status}
+          </h3>
+          <small>
+            Source #{r.source}: {r.title} · {r.source_status} ·{" "}
+            {r.tokens ?? "Unreported"} tokens
+          </small>
+          <p>{r.question}</p>
+          {r.answer && (
+            <>
+              <p>AI-assisted draft: {r.answer}</p>
+              <form action={evaluate}>
+                <input type="hidden" name="id" value={r.id} />
+                <button name="rating" value="Useful">
+                  Useful
+                </button>{" "}
+                <button name="rating" value="Needs correction">
+                  Needs correction
+                </button>{" "}
+                {r.evaluation}
+              </form>
+            </>
+          )}
+        </article>
       ))}
       {!runs.length && <p>No agent runs yet.</p>}
     </section>

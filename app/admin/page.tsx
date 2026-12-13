@@ -1,3 +1,5 @@
+import { Services } from "./services";
+import { claim } from "./routing";
 import { Overview } from "./overview";
 import { permits } from "../../lib/permissions";
 import { principal, staff } from "../../lib/auth";
@@ -134,6 +136,27 @@ export default async function Admin({
                 {r.email} · {r.topic} · {r.status}
               </p>
               <p>{r.message}</p>
+              {r.status === "New" && user.subject && (
+                <>
+                  {r.assigned_to && (
+                    <p>
+                      {r.assigned_to === user.subject
+                        ? "Assigned to you"
+                        : "Assigned to staff"}
+                    </p>
+                  )}
+                  {(!r.assigned_to ||
+                    r.assigned_to === user.subject ||
+                    user.role === "SUPER_ADMIN") && (
+                    <form action={claim}>
+                      <input type="hidden" name="id" value={r.id} />
+                      <button>
+                        {r.assigned_to ? "Release inquiry" : "Assign to me"}
+                      </button>
+                    </form>
+                  )}
+                </>
+              )}
               {r.status === "New" && (
                 <form action={resolveInquiry}>
                   <input type="hidden" name="id" value={r.id} />
@@ -226,16 +249,7 @@ export default async function Admin({
           <article className="panel">
             <h2>Service directory</h2>
             <p>Database: responding</p>
-            {[
-              "Transactional email",
-              "Object storage",
-              "Payments",
-              "Analytics",
-              "Search Console",
-              "Social publishing",
-            ].map((n) => (
-              <p key={n}>{n}: unavailable</p>
-            ))}
+            <Services />
           </article>
           <article className="panel">
             <h3>Social accounts</h3>

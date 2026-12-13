@@ -45,6 +45,7 @@ for (const f of [
   "002-operations.sql",
   "003-governance.sql",
   "004-campaigns.sql",
+  "005-intelligence.sql",
   "009-access.sql",
 ])
   await seed.exec(await readFile("db/" + f, "utf8"));
@@ -253,6 +254,13 @@ try {
   });
   assert.match(output, /Synthetic draft output/);
   assert.equal(calls, 1);
+  await post(agents, "Useful", { rating: "Useful" });
+  assert.match((await get(agents))[1], /Synthetic draft output/);
+  cookie = cookiesByRole.checker;
+  assert.ok(!(await get(agents))[1].includes("Synthetic draft output"));
+  cookie = localCookie;
+  assert.equal((await get("/admin/opportunities"))[0].status, 200);
+  assert.equal((await get("/admin?tab=integrations"))[0].status, 200);
   await post(agents, "Pause", { enabled: "false" });
   assert.ok(
     !forms((await get(agents))[1]).some((f) =>
@@ -311,7 +319,30 @@ try {
   );
 
   assert.equal((await get("/admin/team"))[0].status, 200);
+  await post("/admin/team", "Request destination review", {
+    kind: "Stripe test",
+    target: "general",
+    ref: "acct_synthetic",
+  });
+  assert.match((await get("/admin/team"))[1], /acct_synthetic/);
+  assert.ok(
+    !forms((await get("/admin/team"))[1]).some((f) =>
+      f.includes("Approve request"),
+    ),
+  );
+  await post("/admin/team", "Request access change", {
+    email: "donor@example.invalid",
+    role: "VOLUNTEER_MANAGER",
+  });
+  assert.match((await get("/admin/team"))[1], /donor@example.invalid/);
   cookie = cookiesByRole.donor;
+  await post("/account", "Save preferences", {
+    name: "Fixture",
+    campaign: "housing",
+    frequency: "month",
+  });
+  assert.match((await get("/account"))[1], /Give to your saved program/);
+  assert.ok(!(await get("/account"))[1].includes("Staff verification"));
   assert.equal((await get("/account/documents/" + doc))[0].status, 200);
   assert.equal((await get("/admin/fundraising"))[0].status, 307);
   const [created] = await post(

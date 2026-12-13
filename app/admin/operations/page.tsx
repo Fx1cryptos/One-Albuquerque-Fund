@@ -108,7 +108,11 @@ export default async function Operations({
         </label>
         <label>
           Source material
-          <textarea name="body" required maxLength={10000} />
+          <textarea name="body" maxLength={10000} />
+        </label>
+        <label>
+          Or upload a public policy (.txt, up to 10,000 characters)
+          <input type="file" accept=".txt" name="document" />
         </label>
         <button>Save draft source</button>
       </form>

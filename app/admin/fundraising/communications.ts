@@ -32,7 +32,7 @@ export async function scheduleDraft(d: FormData) {
 export async function approveDraft(d: FormData) {
   const u = await staff("communications");
   await query(
-    "with p as(update campaign_drafts set status='Approved' where id=$1 and status='Draft' returning id) insert into audit(actor,action,record) select $2,'approve campaign draft',id::text from p",
+    "with p as(update campaign_drafts set status='Approved' where id=$1 and status='Draft' and author<>$2 returning id) insert into audit(actor,action,record) select $2,'approve campaign draft',id::text from p",
     [field(d, "id", 16), u],
   );
   revalidatePath("/admin/outreach");

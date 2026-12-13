@@ -28,3 +28,18 @@ export async function transitionCampaign(d: FormData) {
   revalidatePath("/admin/fundraising");
   revalidatePath("/donate");
 }
+
+export async function campaignDetails(d: FormData) {
+  const u = await staff("fundraising");
+  await query(
+    `with c as(update campaigns set title=$1,goal=$2 where slug=$3 and state<>'Archived' returning slug) insert into audit(actor,action,record) select $4,'set campaign name and goal',slug from c`,
+    [
+      field(d, "title", 140),
+      donationAmount(field(d, "goal", 10)),
+      field(d, "slug", 64),
+      u,
+    ],
+  );
+  revalidatePath("/admin/fundraising");
+  revalidatePath("/donate");
+}

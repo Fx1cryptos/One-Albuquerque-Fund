@@ -1,3 +1,4 @@
+import { plan } from "../routing";
 import { checkin, hours } from "../../account/activity/actions";
 import { principal } from "../../../lib/auth";
 import { kinds } from "../../../lib/permissions";
@@ -53,6 +54,46 @@ export default async function Opportunities() {
           <button>Check in attendee</button>
         </form>
       )}
+      <h2>Calendar and deadlines</h2>
+      {(
+        await query(
+          "select *,to_char(event_at at time zone 'America/Denver','YYYY-MM-DD\"T\"HH24:MI') local_time from opportunities where kind=any($1::text[]) order by deadline desc limit 60",
+          [allowed],
+        )
+      ).map((o) => (
+        <article className="panel" key={o.id}>
+          <h3>{o.title}</h3>
+          <p>
+            {o.kind} · applications due{" "}
+            {new Date(o.deadline).toISOString().slice(0, 10)}
+          </p>
+          {o.kind === "Event" && (
+            <form action={plan} className="form">
+              <input name="id" type="hidden" value={o.id} />
+              <label>
+                Event start · Albuquerque time
+                <input
+                  type="datetime-local"
+                  name="time"
+                  required
+                  defaultValue={o.local_time || ""}
+                />
+              </label>
+              <label>
+                Budget in whole USD
+                <input
+                  type="number"
+                  min="0"
+                  name="budget"
+                  required
+                  defaultValue={o.budget ? Number(o.budget) / 100 : ""}
+                />
+              </label>
+              <button>Save event plan</button>
+            </form>
+          )}
+        </article>
+      ))}
       <h2>Application queue</h2>
       {!rows.length && <p>No submitted applications.</p>}
       {rows.map((r) => (

@@ -4,7 +4,7 @@ import { query } from "../../../lib/db";
 import { approveDraft, scheduleDraft } from "../fundraising/communications";
 import { syncAudience } from "./actions";
 export default async function Outreach() {
-  await staff("communications");
+  const actor = await staff("communications");
   const campaigns = await query(
       "select slug,title from campaigns where state<>'Archived'",
     ),
@@ -67,7 +67,10 @@ export default async function Outreach() {
               <button>Prepare Mailchimp draft (no send)</button>
             </form>
           )}
-          {r.status === "Draft" && (
+          {r.status === "Draft" && r.author === actor && (
+            <p>Awaiting another reviewer.</p>
+          )}
+          {r.status === "Draft" && r.author !== actor && (
             <form action={approveDraft}>
               <input name="id" type="hidden" value={r.id} />
               <button>Approve draft</button>

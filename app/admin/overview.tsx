@@ -5,7 +5,7 @@ export async function Overview({ role }: { role: string }) {
   const finance = permits(role, "finance")
     ? (
         await query(
-          "select (select coalesce(sum(cents),0) from gift_ledger)-(select coalesce(sum(cents),0) from gift_reversals) net,(select coalesce(sum(cents),0) from gifts where frequency='month' and status='Confirmed') monthly,(select coalesce(sum(paid_cents),0) from invoices) paid,(select count(*) from refund_requests where state='Requested') refunds,(select count(*) from allocation_requests where checker is null) allocations",
+          "select (select count(*) from campaigns where state='Open') campaigns,(select count(distinct owner_id) from gifts join gift_ledger on gifts.id=gift_ledger.gift) donors,(select coalesce(sum(cents),0) from gift_ledger where posted>=date_trunc('month',now())) gross,(select coalesce(sum(cents),0) from gift_ledger)-(select coalesce(sum(cents),0) from gift_reversals) net,(select coalesce(sum(cents),0) from gifts where frequency='month' and status='Confirmed') monthly,(select coalesce(sum(paid_cents),0) from invoices) paid,(select count(*) from refund_requests where state='Requested') refunds,(select count(*) from allocation_requests where checker is null) allocations",
         )
       )[0]
     : null;
@@ -21,6 +21,9 @@ export async function Overview({ role }: { role: string }) {
       {finance && (
         <div className="cards">
           {[
+            ["Open campaigns", finance.campaigns],
+            ["Donors with recorded payments", finance.donors],
+            ["Gross test gifts this month", cash(+finance.gross)],
             ["Net test donations", cash(+finance.net)],
             ["Confirmed monthly plans", cash(+finance.monthly)],
             ["Recorded invoice payments", cash(+finance.paid)],

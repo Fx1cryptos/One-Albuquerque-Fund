@@ -66,7 +66,6 @@ begin
  end if;
  end loop;return n;
 end$$;
-commit;
 create or replace function queue_event() returns trigger language plpgsql as $$
 begin
  insert into jobs(name,period,snapshot,actor) select name,gen_random_uuid()::text,jsonb_build_object('Event',name,'Source',tg_table_name,'Time',now()),'system' from schedules where enabled and name=tg_argv[0];return new;
@@ -80,3 +79,4 @@ create or replace trigger staff_entry after insert on alerts for each row when (
 revoke execute on function prepare_reports(timestamptz,text),eligible(text),queue_event() from public;
 do $$begin if exists(select from pg_roles where rolname='hub_runtime') then grant execute on function prepare_reports(timestamptz,text),eligible(text) to hub_runtime;end if;end$$;
 create table if not exists member_preferences(subject text primary key references members(id),display_name text not null,campaign text references campaigns(slug),frequency text check(frequency in ('once','week','month','year')));
+commit;

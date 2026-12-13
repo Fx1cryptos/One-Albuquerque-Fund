@@ -3,7 +3,7 @@ import { requestRefund, approveRefund } from "./refunds";
 import { staff } from "../../../lib/auth";
 import { query } from "../../../lib/db";
 import { cash } from "../../../lib/giving";
-import { annual, transitionCampaign } from "./actions";
+import { annual, transitionCampaign, campaignDetails } from "./actions";
 export default async function Fundraising({
   searchParams,
 }: {
@@ -64,6 +64,35 @@ export default async function Fundraising({
             {cash(+r.total)} confirmed in sandbox · {r.payments} payments{" "}
             {r.goal && " · Goal " + cash(+r.goal)}
           </p>
+          {r.state !== "Archived" && (
+            <details>
+              <summary>Campaign name and goal</summary>
+              <form action={campaignDetails} className="form">
+                <input name="slug" type="hidden" value={r.slug} />
+                <label>
+                  Public name
+                  <input
+                    name="title"
+                    required
+                    maxLength={140}
+                    defaultValue={r.title}
+                  />
+                </label>
+                <label>
+                  Goal in USD
+                  <input
+                    name="goal"
+                    type="number"
+                    min="1"
+                    step=".01"
+                    required
+                    defaultValue={r.goal ? +r.goal / 100 : ""}
+                  />
+                </label>
+                <button>Save campaign details</button>
+              </form>
+            </details>
+          )}
           {r.state !== "Archived" && (
             <form action={transitionCampaign}>
               <input name="slug" type="hidden" value={r.slug} />

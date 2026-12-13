@@ -22,6 +22,10 @@ export function Run({
           ))}
         </select>
       </label>
+      <label>
+        Public question (optional)
+        <textarea name="question" maxLength={500} />
+      </label>
       <button disabled={p || !sources.length}>Run supervised draft</button>
       {msg && <p>AI-assisted result · {msg}</p>}
     </form>

@@ -6,7 +6,10 @@ import { audiences, draft } from "../../../lib/providers";
 import { revalidatePath } from "next/cache";
 export async function disconnect() {
   const u = await staff("communications");
-  await query("delete from mail_tokens where actor=$1", [u]);
+  await query(
+    "with m as(delete from mail_tokens where actor=$1 returning actor) insert into audit(actor,action,record) select actor,'disconnect mailbox','Google' from m",
+    [u],
+  );
   revalidatePath("/admin/operations");
 }
 export async function checkMailchimp() {
@@ -25,9 +28,20 @@ export async function checkMailchimp() {
 }
 export async function source(d: FormData) {
   const u = await staff("communications");
+  const file = d.get("document");
+  let body = String(d.get("body") || "").trim();
+  if (file instanceof File && file.size) {
+    if (file.size > 40000 || !file.name.toLowerCase().endsWith(".txt") || body)
+      throw Error("Choose one plain-text source");
+    body = new TextDecoder("utf-8", { fatal: true })
+      .decode(await file.arrayBuffer())
+      .trim();
+  }
+  if (!body || body.length > 10000 || body.includes("\0"))
+    throw Error("Invalid source");
   await query(
     "with s as (insert into sources(title,body) values($1,$2) returning id) insert into audit(actor,action,record) select $3,'create source',id::text from s",
-    [field(d, "title", 150), field(d, "body", 10000), u],
+    [field(d, "title", 150), body, u],
   );
   revalidatePath("/admin/operations");
 }
