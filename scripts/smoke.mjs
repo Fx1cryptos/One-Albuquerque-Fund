@@ -40,7 +40,7 @@ const key = "sk_test_" + randomBytes(24).toString("hex"),
   doc = randomUUID(),
   cookiesByRole = {};
 const seed = new PGlite(data);
-for (const f of ["001-foundation.sql", "002-operations.sql"])
+for (const f of ["001-foundation.sql", "002-operations.sql", "003-governance.sql", "009-access.sql"])
   await seed.exec(await readFile("db/" + f, "utf8"));
 for (const [id, role] of [
   ["checker", "EXECUTIVE_DIRECTOR"],
@@ -55,7 +55,7 @@ for (const [id, role] of [
     id + "@example.invalid",
   ]);
   if (role)
-    await seed.query("insert into staff_roles values($1,$2,true)", [id, role]);
+    await seed.query("insert into staff_roles values($1,$2,true,case when $2='SUPER_ADMIN' then 1 end)", [id, role]);
   await seed.query(
     "insert into member_sessions values($1,$2,now()+interval '1 hour',true)",
     [createHash("sha256").update(token).digest("hex"), id],

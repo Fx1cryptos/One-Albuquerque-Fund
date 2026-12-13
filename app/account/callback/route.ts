@@ -1,3 +1,4 @@
+import { ownerSlot } from "../../../lib/bootstrap";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { randomBytes } from "node:crypto";
@@ -37,18 +38,22 @@ export async function GET(req: Request) {
       "insert into member_sessions(token,owner,expires) values($1,$2,now()+interval '4 hours')",
       [hash(token), user.sub],
     );
-    if (
-      process.env.SUPER_ADMIN_BOOTSTRAP_EMAIL &&
-      process.env.SUPER_ADMIN_GOOGLE_SUB &&
-      user.email.toLowerCase() ===
-        process.env.SUPER_ADMIN_BOOTSTRAP_EMAIL.toLowerCase() &&
-      user.sub === process.env.SUPER_ADMIN_GOOGLE_SUB
-    ) {
+    const slot = ownerSlot(
+      user.email,
+      user.sub,
+      user.email_verified,
+      process.env,
+    );
+    if (slot) {
       await query(
-        "with added as(insert into staff_roles(subject,role) values($1,'SUPER_ADMIN') on conflict do nothing returning subject) insert into audit(actor,action,record) select $2,'bootstrap verified owner',subject from added",
-        [user.sub, user.email.toLowerCase()],
+        "with added as(insert into staff_roles(subject,role,owner_slot) values($1,'SUPER_ADMIN',$3) on conflict do nothing returning subject) insert into audit(actor,action,record) select $2,'bootstrap verified owner',subject from added",
+        [user.sub, user.email.toLowerCase(), slot],
       );
     }
+    await query(
+      "with a as(insert into alerts(subject,message) select subject,'Google sign-in. MFA required for staff access.' from staff_roles where subject=$1 and active returning subject) insert into audit(actor,action,record) select subject,'staff Google sign-in',subject from a",
+      [user.sub],
+    );
     c.set("member_session", token, { ...cookieOptions, maxAge: 14400 });
   } catch {
     return new Response("Unable to verify the account.", { status: 403 });

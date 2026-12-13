@@ -11,7 +11,7 @@ export async function principal() {
   if (member) {
     const r = (
       await query(
-        "select lower(m.email) as actor,r.role from member_sessions s join staff_roles r on r.subject=s.owner join members m on m.id=s.owner where s.token=$1 and s.expires>now() and s.mfa and r.active",
+        "select lower(m.email) as actor,r.subject,r.role from member_sessions s join staff_roles r on r.subject=s.owner join members m on m.id=s.owner where s.token=$1 and s.expires>now() and s.mfa and r.active",
         [hash(member)],
       )
     )[0];
@@ -33,7 +33,7 @@ export async function principal() {
     )
   )[0];
   return r
-    ? { actor: r.actor.toLowerCase(), role: "EXECUTIVE_DIRECTOR" }
+    ? { subject: "", actor: r.actor.toLowerCase(), role: "EXECUTIVE_DIRECTOR" }
     : null;
 }
 export async function staff(permission: string) {

@@ -20,10 +20,22 @@ async function connect(): Promise<Store> {
     db = new PGlite(process.env.HUB_LOCAL_DATA_DIR || ".hub-data") as Store;
   }
   if (!process.env.DATABASE_URL)
-    for (const file of ["001-foundation.sql", "002-operations.sql"])
+    for (const file of [
+      "001-foundation.sql",
+      "002-operations.sql",
+      "003-governance.sql",
+      "009-access.sql",
+    ]) {
+      if (
+        file === "002-operations.sql" &&
+        (await db.query("select to_regclass('public.governance') as migrated"))
+          .rows[0].migrated
+      )
+        continue;
       await (db as unknown as PGlite).exec(
         await readFile(path.join(process.cwd(), "db", file), "utf8"),
       );
+    }
   return db;
 }
 const g = globalThis as typeof globalThis & { hubDb?: Promise<Store> };

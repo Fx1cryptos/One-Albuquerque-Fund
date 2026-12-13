@@ -98,6 +98,18 @@ export default async function Admin({
             </Link>
           ))}
       </div>
+      {tab === "overview" &&
+        user.subject &&
+        (
+          await query(
+            "select * from alerts where subject=$1 order by id desc limit 6",
+            [user.subject],
+          )
+        ).map((a) => (
+          <p className="panel" key={a.id}>
+            {new Date(a.created_at).toLocaleString("en-US")} · {a.message}
+          </p>
+        ))}
       {tab === "overview" && <Overview role={user.role} />}
       {tab === "directory" && (
         <>
