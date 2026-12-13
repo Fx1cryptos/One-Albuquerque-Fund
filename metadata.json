@@ -1,0 +1,8 @@
+{
+  "name": "One Albuquerque AI Intelligence Center",
+  "description": "Complementary enterprise AI Intelligence Center, Organizational Knowledge Hub, and Integration Operations platform for the One Albuquerque Fund.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
