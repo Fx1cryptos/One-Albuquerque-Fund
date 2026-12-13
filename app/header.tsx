@@ -20,6 +20,7 @@ export function Header() {
       [
         ["About the Fund", "/about"],
         ["Our mission", "/mission"],
+        ["Community impact", "/impact"],
         ["Leadership", "/leadership"],
         ["Reports", "/reports"],
       ],
@@ -38,6 +39,7 @@ export function Header() {
       [
         ["Volunteer", "/volunteer"],
         ["Become a sponsor", "/sponsors"],
+        ["Tuesday Giving", "/donate/tuesday"],
         ["Ways to give", "/donate"],
       ],
     ],
@@ -56,8 +58,8 @@ export function Header() {
           <span>
             <MapPin size={13} /> Albuquerque, New Mexico
           </span>
-          <Link href="/admin">
-            <UserRound size={13} /> Staff portal <ArrowUpRight size={12} />
+          <Link href="/account">
+            <UserRound size={13} /> My account <ArrowUpRight size={12} />
           </Link>
         </div>
       </div>

@@ -41,7 +41,8 @@ export default async function Giving() {
       <h2>Sandbox receipts</h2>
       {payments.map((p) => (
         <p key={p.id}>
-          Test receipt #{p.id} · {p.title} · {cash(+p.cents)} ·{" "}
+          <a href={`/account/giving/receipt/${p.id}`}>Download</a> Test receipt
+          #{p.id} · {p.title} · {cash(+p.cents)} ·{" "}
           {new Date(p.posted).toISOString().slice(0, 10)}
         </p>
       ))}

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { member, memberReady } from "../../lib/member";
 import { query } from "../../lib/db";
-import { leave, apply } from "./actions";
+import { leave, apply, preferences } from "./actions";
 export const metadata = {
   title: "Community account",
   robots: { index: false, follow: false },
@@ -9,6 +9,14 @@ export const metadata = {
 export const dynamic = "force-dynamic";
 export default async function Account() {
   const m = await member();
+  const profile = m
+    ? (
+        await query(
+          "select p.*,s.active from members m left join member_preferences p on p.subject=m.id left join staff_roles s on s.subject=m.id where m.id=$1",
+          [m.id],
+        )
+      )[0]
+    : null;
   return (
     <section className="wrap inner">
       <span className="eyebrow">COMMUNITY PORTAL</span>
@@ -30,7 +38,7 @@ export default async function Account() {
       ) : (
         <>
           <p>
-            {m.name} · {m.email}
+            {profile?.display_name || m.name} · {m.email}
           </p>
           <form action={leave}>
             <button>Sign out</button>
@@ -38,8 +46,62 @@ export default async function Account() {
           <p>
             <Link href="/account/giving">Giving history and subscriptions</Link>{" "}
             · <Link href="/account/documents">Private documents</Link> ·{" "}
-            <Link href="/account/security">Staff verification</Link> ·{" "}
-            <Link href="/admin">Staff workspace</Link>
+            {profile?.active && (
+              <>
+                <Link href="/account/security">Staff verification</Link> ·{" "}
+                <Link href="/admin">Staff workspace</Link>
+              </>
+            )}
+          </p>
+          <details className="panel">
+            <summary>Profile and giving preferences</summary>
+            <form action={preferences} className="form">
+              <label>
+                Preferred name
+                <input
+                  name="name"
+                  required
+                  defaultValue={profile?.display_name || m.name}
+                />
+              </label>
+              <label>
+                Preferred program
+                <select
+                  name="campaign"
+                  defaultValue={profile?.campaign || "general"}
+                >
+                  {(
+                    await query(
+                      "select slug,title from campaigns where state='Open'",
+                    )
+                  ).map((c) => (
+                    <option key={c.slug} value={c.slug}>
+                      {c.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Frequency
+                <select
+                  name="frequency"
+                  defaultValue={profile?.frequency || "once"}
+                >
+                  {["once", "week", "month", "year"].map((f) => (
+                    <option key={f}>{f}</option>
+                  ))}
+                </select>
+              </label>
+              <button>Save preferences</button>
+              <p>This does not create or change a subscription.</p>
+            </form>
+          </details>
+          <p>
+            {profile?.campaign && (
+              <Link href={"/donate/" + profile.campaign}>
+                Give to your saved program →
+              </Link>
+            )}
           </p>
           <p>
             <Link href="/account/activity">

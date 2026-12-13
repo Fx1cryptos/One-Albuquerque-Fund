@@ -69,3 +69,16 @@ export async function review(d: FormData) {
   );
   revalidatePath("/admin/opportunities");
 }
+export async function preferences(d: FormData) {
+  const m = await requireMember();
+  await query(
+    `with p as(insert into member_preferences select $1,$2,slug,$4 from campaigns where slug=$3 and state='Open' on conflict(subject) do update set display_name=excluded.display_name,campaign=excluded.campaign,frequency=excluded.frequency returning subject) insert into audit(actor,action,record) select subject,'save giving preferences',subject from p`,
+    [
+      m.id,
+      field(d, "name", 120),
+      field(d, "campaign", 64),
+      field(d, "frequency", 6),
+    ],
+  );
+  revalidatePath("/account");
+}

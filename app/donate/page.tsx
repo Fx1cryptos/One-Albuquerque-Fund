@@ -7,6 +7,9 @@ export const metadata = {
   alternates: { canonical: "/donate" },
 };
 export default async function Giving() {
+  const active = await query(
+    "select slug,title,kind from campaigns where state='Open' order by (slug='general') desc,title",
+  );
   const annual = await query(
     "select slug,title from campaigns where kind='GivingTuesday' and state='Open' order by day desc",
   );
@@ -19,28 +22,21 @@ export default async function Giving() {
         destinations and one-time or recurring giving options.
       </p>
       <div className="cards">
-        {[
-          [
-            "general",
-            "General Fund",
-            "Support the Fund’s overall charitable mission and approved initiatives.",
-            Heart,
-          ],
-          [
-            "community-support",
-            "Children & community support",
-            "Designate your support for approved initiatives serving children, families and vulnerable community members.",
-            HandHeart,
-          ],
-          ...annual.map((r) => [
-            r.slug,
-            r.title,
-            "An annual celebration of generosity.",
-            CalendarHeart,
-          ]),
-        ].map((row, i) => {
-          const [slug, title, desc] = row as string[],
-            Icon = i === 0 ? Heart : i === 1 ? HandHeart : CalendarHeart;
+        {active.map(({ slug, title, kind }, i) => {
+          const desc =
+            slug === "general"
+              ? "Give the Fund flexibility to support approved community priorities."
+              : slug === "tuesday"
+                ? "One Albuquerque. One Community. One Opportunity to Give Back."
+                : kind === "GivingTuesday"
+                  ? "Join the annual generosity campaign."
+                  : "Direct your gift to this area of the Fund’s charitable work.";
+          const Icon =
+            slug === "general"
+              ? Heart
+              : slug === "tuesday" || kind === "GivingTuesday"
+                ? CalendarHeart
+                : HandHeart;
           return (
             <Link className={"card c" + i} key={slug} href={"/donate/" + slug}>
               <div className="cardtop">

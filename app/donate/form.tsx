@@ -4,16 +4,22 @@ import { checkout } from "./actions";
 import Link from "next/link";
 export function GiftForm({
   slug,
+  initial,
+  levels = [25, 50, 100, 250],
   requestId,
   ready,
   member,
 }: {
   slug: string;
+  initial?: string;
+  levels?: number[];
   requestId: string;
   ready: boolean;
   member: boolean;
 }) {
-  const [frequency, setFrequency] = useState("once");
+  const [frequency, setFrequency] = useState(
+    initial || (slug === "tuesday" ? "week" : "once"),
+  );
   const [amount, set] = useState("50"),
     [message, action, pending] = useActionState(checkout, "");
   return (
@@ -38,7 +44,7 @@ export function GiftForm({
       <input type="hidden" name="requestId" value={requestId} />
       <input type="hidden" name="campaign" value={slug} />
       <div className="amounts">
-        {[25, 50, 100, 250].map((n) => (
+        {levels.map((n) => (
           <button
             key={n}
             type="button"
@@ -87,8 +93,12 @@ export function GiftForm({
           </label>
           {frequency === "week" && (
             <label>
-              <input type="checkbox" name="tuesday" /> Schedule weekly on
-              Tuesdays
+              <input
+                type="checkbox"
+                name="tuesday"
+                defaultChecked={slug === "tuesday"}
+              />{" "}
+              Schedule weekly on Tuesdays
             </label>
           )}
         </>

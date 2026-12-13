@@ -1,10 +1,10 @@
 @tailwind utilities;
 :root {
-  --red: #c9362c;
-  --ink: #222521;
-  --muted: #545950;
-  --cream: #f7f5ee;
-  --line: #dcdcd1;
+  --red: #c62828;
+  --ink: #171717;
+  --muted: #545454;
+  --cream: #ffffff;
+  --line: #e3e3e3;
 }
 * {
   box-sizing: border-box;
@@ -46,7 +46,7 @@ textarea:focus-visible {
   margin: auto;
 }
 .utility {
-  background: #272923;
+  background: #171717;
   color: white;
   font-size: 11px;
   letter-spacing: 0.3px;
@@ -161,7 +161,7 @@ figcaption {
   padding: 8px 7% 8px 0;
 }
 .eyebrow {
-  color: #9e352b;
+  color: #c62828;
   font-weight: 700;
   font-size: 11px;
   letter-spacing: 1.9px;
@@ -246,7 +246,7 @@ figcaption {
   bottom: 23px;
 }
 .ribbon {
-  background: #eeeee4;
+  background: #fafafa;
   border-block: 1px solid #d9dace;
 }
 .ribbon .wrap {
@@ -305,8 +305,8 @@ h2 {
 .card {
   display: block;
   padding: 23px 24px;
-  background: #fbfaf7;
-  border: 1px solid #deded4;
+  background: #fff;
+  border: 1px solid #e3e3e3;
   border-radius: 8px;
 }
 .card:hover {
@@ -363,7 +363,7 @@ h2 {
   text-transform: uppercase;
 }
 footer {
-  background: #252821;
+  background: #171717;
   color: white;
   padding: 43px 0;
 }
@@ -660,4 +660,136 @@ article.panel {
 .amounts [aria-pressed="true"] {
   color: white;
   background: var(--red);
+}
+:root {
+  --green: #16834a;
+  --yellow: #f2c94c;
+}
+.heroInner {
+  padding-block: clamp(30px, 4vw, 72px);
+}
+.photo {
+  border-radius: 18px 18px 48px 18px;
+  box-shadow: 0 12px 28px #17171712;
+}
+.hero h1 {
+  font-weight: 800;
+}
+.hero h1 em {
+  font-family: inherit;
+  font-style: normal;
+  font-size: 1em;
+}
+.card,
+.panel,
+.form {
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.card {
+  box-shadow: 0 6px 24px #17171706;
+  transition:
+    transform 0.2s,
+    border-color 0.2s;
+}
+a.card:hover {
+  transform: translateY(-3px);
+  border-color: var(--red);
+}
+.icon {
+  background: #fff0ee;
+  color: var(--red);
+}
+.c1 .icon,
+.c4 .icon {
+  background: #e6f5ec;
+  color: var(--green);
+}
+.c2 .icon,
+.c5 .icon {
+  background: #fff5d4;
+  color: #765a00;
+}
+.weekly {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  background: #fff8e2;
+  border-left: 6px solid var(--yellow);
+  padding: clamp(22px, 4vw, 54px);
+  margin-bottom: 64px;
+  border-radius: 16px;
+}
+.weekly h2 {
+  margin-block: 10px;
+}
+.weekly p {
+  color: var(--muted);
+}
+.inner {
+  max-width: 1150px;
+  overflow-wrap: anywhere;
+}
+.inner summary {
+  font-weight: bold;
+  cursor: pointer;
+}
+.inner input,
+.inner select,
+.inner textarea {
+  max-width: 100%;
+  min-width: 0;
+}
+.inner .form {
+  border: 1px solid var(--line);
+  background: #fafafa;
+}
+.inner .gift-form {
+  background: white;
+  border-top: 5px solid var(--red);
+  box-shadow: 0 12px 38px #1717170d;
+}
+.inner .amounts button {
+  flex: 1;
+  min-width: 64px;
+  font-weight: bold;
+  color: var(--ink);
+  background: white;
+}
+.inner .amounts button[aria-pressed="true"] {
+  background: var(--red);
+  color: white;
+}
+.inner .amounts button:hover {
+  border-color: var(--red);
+}
+.inner .panel {
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin-block: 16px;
+}
+.inner pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.inner .tabs {
+  gap: 12px;
+}
+.inner button {
+  max-width: 100%;
+  white-space: normal;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .card {
+    transition: none;
+  }
+  a.card:hover {
+    transform: none;
+  }
 }

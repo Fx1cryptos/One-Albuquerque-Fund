@@ -52,6 +52,10 @@ export const programs = [
   ],
 ] as const;
 export const sections: Record<string, [string, string]> = {
+  impact: [
+    "Community impact",
+    "Explore our programs or request reviewed reports from the Fund. We share outcomes only after organizational review.",
+  ],
   about: [
     "About the Fund",
     "The One Albuquerque Fund is an independent charitable organization dedicated to serving our community and improving the lives of those in need.",

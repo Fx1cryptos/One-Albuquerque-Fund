@@ -1,3 +1,4 @@
+import { Edit } from "./edit";
 import Link from "next/link";
 import { staff } from "../../../lib/auth";
 import { query } from "../../../lib/db";
@@ -18,7 +19,7 @@ export default async function Contacts({
     page = Math.max(1, Math.min(100000, parseInt(s.page ?? "1") || 1)),
     q = (s.q ?? "").slice(0, 200),
     rows = await query(
-      "select * from contacts where email ilike $1 or name ilike $1 order by id desc limit 26 offset $2",
+      "select c.*, (select string_agg(channel||': '||evidence||' · '||at::date,', ') from permissions_log where contact=c.id) evidence,(select string_agg(channel,', ') from eligible('') where contact=c.id) eligible from contacts c where email ilike $1 or name ilike $1 or kind ilike $1 or tags ilike $1 or organization ilike $1 order by id desc limit 26 offset $2",
       ["%" + q + "%", (page - 1) * 25],
     );
   const batch =
@@ -34,6 +35,8 @@ export default async function Contacts({
     <section className="wrap inner">
       <Link href="/admin">← Staff workspace</Link>
       <h1>Contact directory.</h1>
+      <Edit />
+      <a download="contacts.csv" href="/admin/contacts/export">Export directory CSV</a>
       <Upload />
       {batch && (
         <form className="form" action={confirm}>
@@ -63,6 +66,10 @@ export default async function Contacts({
           <small>
             Marketing consent: {r.consent} · {r.source}
           </small>
+          <p>
+            Eligible: {r.eligible || "No channels"} · {r.evidence}
+          </p>
+          <Edit row={r} />
         </article>
       ))}
       {!rows.length && <p>No contacts found.</p>}

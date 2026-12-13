@@ -40,7 +40,13 @@ const key = "sk_test_" + randomBytes(24).toString("hex"),
   doc = randomUUID(),
   cookiesByRole = {};
 const seed = new PGlite(data);
-for (const f of ["001-foundation.sql", "002-operations.sql", "003-governance.sql", "009-access.sql"])
+for (const f of [
+  "001-foundation.sql",
+  "002-operations.sql",
+  "003-governance.sql",
+  "004-campaigns.sql",
+  "009-access.sql",
+])
   await seed.exec(await readFile("db/" + f, "utf8"));
 for (const [id, role] of [
   ["checker", "EXECUTIVE_DIRECTOR"],
@@ -55,7 +61,10 @@ for (const [id, role] of [
     id + "@example.invalid",
   ]);
   if (role)
-    await seed.query("insert into staff_roles values($1,$2,true,case when $2='SUPER_ADMIN' then 1 end)", [id, role]);
+    await seed.query(
+      "insert into staff_roles values($1,$2,true,case when $2='SUPER_ADMIN' then 1 end)",
+      [id, role],
+    );
   await seed.query(
     "insert into member_sessions values($1,$2,now()+interval '1 hour',true)",
     [createHash("sha256").update(token).digest("hex"), id],
@@ -267,6 +276,19 @@ try {
   await post(loc, "Confirm import", {});
   assert.match((await get(crm))[1], /contact@example.invalid/);
   assert.match((await get(crm))[1], /Unknown/);
+  await post(crm, "Save contact", {
+    name: "Consent fixture",
+    email: "allowed@example.invalid",
+    kind: "Neighbor",
+    phone: "+15055550123",
+  });
+  await post(crm, "Record documented opt-in", {
+    channel: "SMS",
+    choice: "allow",
+    source: "Test form",
+  });
+  assert.match((await get(crm))[1], /Eligible: (?:<!-- -->)?SMS/);
+  assert.match((await get("/admin/automation"))[1], /This Tuesday, Be Part/);
   cookie = cookiesByRole.reader;
   assert.equal((await get("/admin?tab=finance"))[0].status, 307);
   assert.equal((await get("/admin/team"))[0].status, 307);
@@ -374,8 +396,10 @@ try {
     204,
   );
   assert.match((await get("/account/giving"))[1], /Test receipt/);
+  assert.equal((await get("/account/giving/receipt/1"))[0].status, 200);
   await post("/account/giving", "Unsubscribe from fundraising", {});
   cookie = cookiesByRole.reader;
+  assert.equal((await get("/account/giving/receipt/1"))[0].status, 404);
   assert.ok(!(await get("/account/giving"))[1].includes("pi_synthetic"));
   cookie = localCookie;
   await post("/admin/fundraising", "Prepare refund request", {

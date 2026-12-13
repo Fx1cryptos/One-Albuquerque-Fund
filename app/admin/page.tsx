@@ -66,6 +66,12 @@ export default async function Admin({
           <Link href="/admin/fundraising">Fundraising center · </Link>
         )}
         {[
+          [
+            "communications",
+            "/admin/automation",
+            "Tuesday Giving and automation",
+          ],
+          ["communications", "/admin/agents", "AI Intelligence Centre"],
           ["communications", "/admin/outreach", "Campaign communications"],
           [
             "communications",
@@ -74,7 +80,7 @@ export default async function Admin({
           ],
           ["content", "/admin/editor", "Publishing desk"],
           ["opportunities", "/admin/opportunities", "Opportunities"],
-          ["directory", "/admin/contacts", "CRM imports"],
+          ["directory", "/admin/contacts", "Contacts and consent"],
         ]
           .filter(([perm]) => permits(user.role, perm))
           .map(([, url, title]) => (

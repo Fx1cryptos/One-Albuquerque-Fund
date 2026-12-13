@@ -28,18 +28,39 @@ export default async function Page({ params }: P) {
       )
     )[0];
   if (!c) notFound();
+  const m = await member(),
+    [prefs] = await query(
+      "select frequency from member_preferences where subject=$1 and campaign=$2",
+      [m?.id || null, slug],
+    ),
+    [w] = await query("select levels from weekly");
+  const [net] = await query(
+    "select coalesce(sum(l.cents-coalesce(v.cents,0)),0) total from gifts g join gift_ledger l on l.gift=g.id left join gift_reversals v on v.payment=l.id where campaign=$1",
+    [slug],
+  );
   return (
     <section className="wrap inner">
       <Link href="/donate">← Ways to give</Link>
       <h1>{c.title}.</h1>
       <p>
-        {c.kind === "General"
-          ? "Unrestricted support for the Fund’s approved charitable work."
-          : c.kind === "Community"
-            ? "Designated support for approved charitable initiatives, essential supplies, clothing assistance and educational support."
-            : "An annual GivingTuesday campaign. Weekly and monthly giving are separate recurring options."}
+        {slug === "tuesday"
+          ? "One Albuquerque. One Community. One Opportunity to Give Back. Weekly Tuesday gifts are separate from annual GivingTuesday."
+          : c.kind === "General"
+            ? "Unrestricted support for the Fund’s approved charitable work."
+            : c.kind === "Community"
+              ? "Designated support for approved charitable initiatives, essential supplies, clothing assistance and educational support."
+              : "An annual GivingTuesday campaign. Weekly and monthly giving are separate recurring options."}
       </p>
-      {c.goal && <p>Campaign goal: {cash(+c.goal)}</p>}
+      {c.goal && (
+        <p>
+          Sandbox progress: {cash(+net.total)} of {cash(+c.goal)}{" "}
+          <progress
+            aria-label="Test progress"
+            value={+net.total}
+            max={+c.goal}
+          />
+        </p>
+      )}
       {c.day && (
         <p>
           Campaign day: {new Date(c.day).toISOString().slice(0, 10)} ·{" "}
@@ -51,7 +72,11 @@ export default async function Page({ params }: P) {
           requestId={randomUUID()}
           slug={slug}
           ready={sandboxReady()}
-          member={!!(await member())}
+          member={!!m}
+          initial={prefs?.frequency}
+          levels={
+            slug === "tuesday" ? w.levels.split(",").map(Number) : undefined
+          }
         />
       ) : (
         <p>Campaign status: {c.state}</p>
@@ -59,6 +84,11 @@ export default async function Page({ params }: P) {
       <p>
         Tax treatment depends on individual circumstances. This test service
         does not issue charitable tax acknowledgments.
+      </p>
+      <p>
+        Cancel a plan in <Link href="/account/giving">giving history</Link>. For
+        refund review, <Link href="/contact">contact the Fund</Link> with the
+        receipt reference.
       </p>
       <Measurement slug={slug} />
     </section>

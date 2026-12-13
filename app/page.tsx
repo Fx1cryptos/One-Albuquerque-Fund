@@ -44,7 +44,6 @@ export default function Home() {
             <figcaption>
               <MapPin size={15} /> Albuquerque, NM
             </figcaption>
-            <div className="photoIndex">01 / 01</div>
           </figure>
         </div>
       </section>
@@ -60,6 +59,16 @@ export default function Home() {
         </div>
       </div>
       <Directory />
+      <aside className="weekly wrap">
+        <div>
+          <span className="eyebrow">ONE ABQ TUESDAY GIVING</span>
+          <h2>Give back every Tuesday.</h2>
+          <p>Choose a weekly gift to support the Fund’s charitable work.</p>
+        </div>
+        <Link className="btn red" href="/donate/tuesday">
+          Explore Tuesday Giving <ArrowRight size={18} />
+        </Link>
+      </aside>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
